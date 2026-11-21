@@ -25,8 +25,7 @@ public final class AppConfig {
             valor = doArquivo(name);
         }
         if (valor == null || valor.isBlank()) {
-            throw new AppException("Configuração ausente: defina a variável de ambiente " + name
-                    + " ou o arquivo " + ARQUIVO + " na pasta do programa.");
+            throw new AppException("erro.configAusente", name);
         }
         return valor.trim();
     }

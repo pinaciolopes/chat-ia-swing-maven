@@ -1,5 +1,6 @@
 package br.com.projeto.view;
 
+import br.com.projeto.i18n.I18n;
 import br.com.projeto.model.Mensagem;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -20,18 +21,18 @@ public class ChatView extends BorderPane {
 
     private final SidebarView sidebar = new SidebarView();
 
-    private final Label titulo = new Label("Chat IA");
-    private final Button botaoRenomear = new Button("Renomear");
-    private final Button botaoExcluir = new Button("Excluir");
+    private final Label titulo = new Label(I18n.t("titulo.chat"));
+    private final Button botaoRenomear = new Button(I18n.t("chat.renomear"));
+    private final Button botaoExcluir = new Button(I18n.t("chat.excluir"));
 
     private final VBox listaMensagens = new VBox(12);
     private final ScrollPane rolagem = new ScrollPane(listaMensagens);
-    private final Label estadoVazio = new Label("Crie uma nova conversa ou selecione uma na lateral.");
+    private final Label estadoVazio = new Label(I18n.t("chat.vazio"));
 
     private final Label mensagemErro = new Label();
     private final HBox indicadorEspera = new HBox(8);
     private final TextArea campoMensagem = new TextArea();
-    private final Button botaoEnviar = new Button("Enviar");
+    private final Button botaoEnviar = new Button(I18n.t("chat.enviar"));
 
     private boolean conversaAtiva;
 
@@ -67,14 +68,14 @@ public class ChatView extends BorderPane {
 
         ProgressIndicator progresso = new ProgressIndicator();
         progresso.setPrefSize(16, 16);
-        Label textoEspera = new Label("A IA está respondendo...");
+        Label textoEspera = new Label(I18n.t("chat.respondendo"));
         textoEspera.getStyleClass().add("texto-espera");
         indicadorEspera.getChildren().addAll(progresso, textoEspera);
         indicadorEspera.setAlignment(Pos.CENTER_LEFT);
         ocultar(indicadorEspera);
 
         campoMensagem.getStyleClass().add("campo-mensagem");
-        campoMensagem.setPromptText("Digite sua pergunta... (Enter envia, Shift + Enter quebra a linha)");
+        campoMensagem.setPromptText(I18n.t("chat.prompt"));
         campoMensagem.setWrapText(true);
         campoMensagem.setPrefRowCount(2);
         botaoEnviar.getStyleClass().add("botao-primario");
@@ -112,7 +113,7 @@ public class ChatView extends BorderPane {
             ocultar(estadoVazio);
         } else {
             exibir(estadoVazio);
-            titulo.setText("Chat IA");
+            titulo.setText(I18n.t("titulo.chat"));
             limparMensagens();
         }
         atualizarHabilitacao(false);

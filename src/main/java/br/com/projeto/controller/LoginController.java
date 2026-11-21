@@ -3,12 +3,8 @@ package br.com.projeto.controller;
 import br.com.projeto.model.Usuario;
 import br.com.projeto.service.AuthenticationService;
 import br.com.projeto.util.ErrorHandler;
-import br.com.projeto.util.ErrorHandler;
 import br.com.projeto.view.LoginView;
-import br.com.projeto.view.Navegador;
 import javafx.concurrent.Task;
-import javafx.scene.control.Label;
-import javafx.scene.layout.StackPane;
 
 /** Liga a LoginView à AuthenticationService. Não tem regra de negócio: só encaminha. */
 public class LoginController {
@@ -21,6 +17,7 @@ public class LoginController {
         view.getBotaoEntrar().setOnAction(e -> entrar());
         view.getLinkCadastro().setOnAction(e -> Rotas.irParaCadastro());
         view.getLinkEsqueciSenha().setOnAction(e -> Rotas.irParaRecuperarSenha());
+        IdiomaController.ligar(view.getSeletorIdioma(), Rotas::irParaLogin);
     }
 
     private void entrar() {

@@ -1,5 +1,6 @@
 package br.com.projeto.controller;
 
+import br.com.projeto.i18n.I18n;
 import br.com.projeto.model.Conversa;
 import br.com.projeto.model.Mensagem;
 import br.com.projeto.service.ChatService;
@@ -32,7 +33,8 @@ public class ChatController {
     private Conversa conversaAtual;
     private boolean atualizandoLista; // evita reagir às mudanças de seleção feitas pelo próprio código
 
-    public ChatController(ChatView view) {
+    /** @param conversaInicial conversa a selecionar ao abrir (null = a mais recente) */
+    public ChatController(ChatView view, ObjectId conversaInicial) {
         this.view = view;
         this.sidebar = view.getSidebar();
 
@@ -56,13 +58,16 @@ public class ChatController {
         });
         atualizarRotuloTema();
 
+        // ao trocar de idioma, o chat é montado de novo, já com a mesma conversa selecionada
+        IdiomaController.ligar(sidebar.getSeletorIdioma(),
+                () -> Rotas.irParaChat(conversaAtual != null ? conversaAtual.getId() : null));
+
         view.getBotaoRenomear().setOnAction(e -> renomear());
         view.getBotaoExcluir().setOnAction(e -> excluir());
         view.getBotaoEnviar().setOnAction(e -> enviar());
         view.getCampoMensagem().addEventFilter(KeyEvent.KEY_PRESSED, this::tratarTeclas);
 
-        carregarConversas(null);
-
+        carregarConversas(conversaInicial);
     }
 
     // ---------- conversas ----------
@@ -138,10 +143,9 @@ public class ChatController {
         TextInputDialog dialogo = new TextInputDialog(alvo.getTitle());
         TemaController.aplicarEm(dialogo);
         dialogo.initOwner(view.getScene().getWindow());
-        dialogo.setTitle("Renomear conversa");
-        dialogo.setHeaderText("Digite o novo título da conversa");
-        dialogo.setContentText("Título:");
-
+        dialogo.setTitle(I18n.t("dialogo.renomear.titulo"));
+        dialogo.setHeaderText(I18n.t("dialogo.renomear.cabecalho"));
+        dialogo.setContentText(I18n.t("dialogo.renomear.rotulo"));
 
         dialogo.showAndWait().ifPresent(novoTitulo -> {
             view.limparErro();
@@ -158,14 +162,14 @@ public class ChatController {
         }
         Conversa alvo = conversaAtual;
 
-        ButtonType confirmar = new ButtonType("Excluir", ButtonBar.ButtonData.OK_DONE);
-        ButtonType cancelar = new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
+        ButtonType confirmar = new ButtonType(I18n.t("botao.excluir"), ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelar = new ButtonType(I18n.t("botao.cancelar"), ButtonBar.ButtonData.CANCEL_CLOSE);
         Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
         TemaController.aplicarEm(alerta);
         alerta.initOwner(view.getScene().getWindow());
-        alerta.setTitle("Excluir conversa");
-        alerta.setHeaderText("Excluir a conversa \"" + alvo.getTitle() + "\"?");
-        alerta.setContentText("Todas as mensagens serão apagadas. Esta ação não pode ser desfeita.");
+        alerta.setTitle(I18n.t("dialogo.excluir.titulo"));
+        alerta.setHeaderText(I18n.t("dialogo.excluir.cabecalho", alvo.getTitle()));
+        alerta.setContentText(I18n.t("dialogo.excluir.conteudo"));
         alerta.getButtonTypes().setAll(confirmar, cancelar);
 
         alerta.showAndWait().filter(botao -> botao == confirmar).ifPresent(botao -> {
@@ -188,11 +192,11 @@ public class ChatController {
         }
         String pergunta = view.getCampoMensagem().getText() == null ? "" : view.getCampoMensagem().getText().trim();
         if (pergunta.isEmpty()) {
-            view.mostrarErro("Digite uma pergunta.");
+            view.mostrarErro(I18n.t("erro.digitePergunta"));
             return;
         }
         if (pergunta.length() > ChatService.TAMANHO_MAXIMO_MENSAGEM) {
-            view.mostrarErro("A mensagem é muito longa (máximo de " + ChatService.TAMANHO_MAXIMO_MENSAGEM + " caracteres).");
+            view.mostrarErro(I18n.t("erro.mensagemLonga", ChatService.TAMANHO_MAXIMO_MENSAGEM));
             return;
         }
 
@@ -239,9 +243,10 @@ public class ChatController {
         view.mostrarErro(ErrorHandler.paraUsuario(erro));
     }
 
+    /** O botão mostra para qual tema ele vai trocar. */
     private void atualizarRotuloTema() {
         boolean claroAtivo = TemaController.getAtual() == TemaController.Tema.CLARO;
-        sidebar.getBotaoTema().setText(claroAtivo ? "Tema escuro" : "Tema claro");
+        sidebar.getBotaoTema().setText(I18n.t(claroAtivo ? "sidebar.temaEscuro" : "sidebar.temaClaro"));
     }
 
     /** Roda o trabalho em outra thread; os dois retornos voltam para a thread da interface. */
@@ -274,5 +279,4 @@ public class ChatController {
         }
         return chatService;
     }
-
 }

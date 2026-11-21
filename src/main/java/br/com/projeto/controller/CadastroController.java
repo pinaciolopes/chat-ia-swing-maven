@@ -1,5 +1,6 @@
 package br.com.projeto.controller;
 
+import br.com.projeto.i18n.I18n;
 import br.com.projeto.model.Usuario;
 import br.com.projeto.service.AuthenticationService;
 import br.com.projeto.util.ErrorHandler;
@@ -16,6 +17,7 @@ public class CadastroController {
         this.view = view;
         view.getBotaoCriar().setOnAction(e -> criarConta());
         view.getLinkLogin().setOnAction(e -> Rotas.irParaLogin());
+        IdiomaController.ligar(view.getSeletorIdioma(), Rotas::irParaCadastro);
     }
 
     private void criarConta() {
@@ -36,7 +38,7 @@ public class CadastroController {
         tarefa.setOnSucceeded(e -> {
             view.definirCarregando(false);
             view.limparCampos();
-            view.mostrarSucesso("Conta criada com sucesso! Você já pode entrar.");
+            view.mostrarSucesso(I18n.t("cadastro.sucesso"));
         });
         tarefa.setOnFailed(e -> {
             view.definirCarregando(false);

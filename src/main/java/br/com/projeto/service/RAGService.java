@@ -17,7 +17,7 @@ public class RAGService {
 
     public DocumentoConhecimento cadastrarDocumento(String titulo, String conteudo) {
         if (titulo == null || titulo.isBlank() || conteudo == null || conteudo.isBlank()) {
-            throw new AppException("Informe título e conteúdo do documento.");
+            throw new AppException("erro.documentoVazio");
         }
 
         DocumentoConhecimento documento = new DocumentoConhecimento();

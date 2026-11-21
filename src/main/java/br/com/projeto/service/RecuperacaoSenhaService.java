@@ -34,7 +34,7 @@ public class RecuperacaoSenhaService {
      */
     public Optional<String> solicitar(String email) {
         if (email == null || email.isBlank()) {
-            throw new AppException("Informe o e-mail.");
+            throw new AppException("erro.informeEmail");
         }
 
         Optional<Usuario> usuario = usuarioRepository.buscarPorEmail(email.trim().toLowerCase());
@@ -61,15 +61,15 @@ public class RecuperacaoSenhaService {
 
     public void redefinirSenha(String codigo, String novaSenha, String confirmacao) {
         if (codigo == null || codigo.isBlank()) {
-            throw new AppException("Informe o código de recuperação.");
+            throw new AppException("erro.informeCodigo");
         }
         AuthenticationService.validarSenha(novaSenha);
         if (!novaSenha.equals(confirmacao)) {
-            throw new AppException("A confirmação da senha não confere.");
+            throw new AppException("erro.confirmacao");
         }
 
         TokenRecuperacaoSenha token = tokenRepository.buscarValidoPorHash(calcularHash(codigo.trim()))
-                .orElseThrow(() -> new AppException("Código inválido ou expirado."));
+                .orElseThrow(() -> new AppException("erro.codigoInvalido"));
 
         usuarioRepository.atualizarSenhaHash(token.getUserId(), BCrypt.hashpw(novaSenha, BCrypt.gensalt(12)));
         tokenRepository.marcarComoUsado(token.getId());

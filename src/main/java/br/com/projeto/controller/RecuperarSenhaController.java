@@ -1,5 +1,6 @@
 package br.com.projeto.controller;
 
+import br.com.projeto.i18n.I18n;
 import br.com.projeto.service.RecuperacaoSenhaService;
 import br.com.projeto.util.ErrorHandler;
 import br.com.projeto.view.RecuperarSenhaView;
@@ -22,6 +23,7 @@ public class RecuperarSenhaController {
         view.getCampoConfirmacao().setOnAction(e -> redefinirSenha());     // Enter na etapa 2
         view.getBotaoCopiar().setOnAction(e -> copiarCodigo());
         view.getLinkVoltar().setOnAction(e -> Rotas.irParaLogin());
+        IdiomaController.ligar(view.getSeletorIdioma(), Rotas::irParaRecuperarSenha);
     }
 
     private void gerarCodigo() {
@@ -39,7 +41,7 @@ public class RecuperarSenhaController {
             view.definirCarregando(false);
             // a mensagem é a mesma exista o e-mail ou não, para não revelar quem está cadastrado
             view.mostrarEtapaRedefinicao(tarefa.getValue().orElse(null));
-            view.mostrarSucesso("Se o e-mail estiver cadastrado, um código de recuperação foi gerado. Ele vale por 15 minutos.");
+            view.mostrarSucesso(I18n.t("recuperar.codigoGerado"));
         });
         tarefa.setOnFailed(e -> {
             view.definirCarregando(false);
@@ -66,7 +68,7 @@ public class RecuperarSenhaController {
         tarefa.setOnSucceeded(e -> {
             view.definirCarregando(false);
             view.concluirRedefinicao();
-            view.mostrarSucesso("Senha redefinida com sucesso! Volte ao login para entrar.");
+            view.mostrarSucesso(I18n.t("recuperar.sucesso"));
         });
         tarefa.setOnFailed(e -> {
             view.definirCarregando(false);
@@ -81,7 +83,7 @@ public class RecuperarSenhaController {
         ClipboardContent conteudo = new ClipboardContent();
         conteudo.putString(view.getCampoCodigoGerado().getText());
         Clipboard.getSystemClipboard().setContent(conteudo);
-        view.mostrarSucesso("Código copiado para a área de transferência.");
+        view.mostrarSucesso(I18n.t("recuperar.copiado"));
     }
 
     private void executar(Task<?> tarefa, String nome) {

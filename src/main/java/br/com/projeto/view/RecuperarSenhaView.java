@@ -1,5 +1,6 @@
 package br.com.projeto.view;
 
+import br.com.projeto.i18n.I18n;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -19,40 +20,41 @@ public class RecuperarSenhaView extends StackPane {
 
     // etapa 1
     private final TextField campoEmail = new TextField();
-    private final Button botaoGerar = new Button("Gerar código");
+    private final Button botaoGerar = new Button(I18n.t("recuperar.gerarCodigo"));
     private final VBox etapaEmail;
 
     // etapa 2
     private final TextField campoCodigoGerado = new TextField();
-    private final Button botaoCopiar = new Button("Copiar");
+    private final Button botaoCopiar = new Button(I18n.t("recuperar.copiar"));
     private final VBox caixaCodigo = new VBox(6);
     private final TextField campoCodigo = new TextField();
     private final PasswordField campoNovaSenha = new PasswordField();
     private final PasswordField campoConfirmacao = new PasswordField();
-    private final Button botaoRedefinir = new Button("Redefinir senha");
+    private final Button botaoRedefinir = new Button(I18n.t("recuperar.redefinir"));
     private final VBox etapaRedefinicao;
 
-    private final Label subtitulo = new Label("Informe seu e-mail para gerar um código de recuperação");
+    private final Label subtitulo = new Label(I18n.t("recuperar.subtitulo.email"));
     private final Label mensagem = new Label();
     private final ProgressIndicator indicador = new ProgressIndicator();
-    private final Hyperlink linkVoltar = new Hyperlink("Voltar ao login");
+    private final Hyperlink linkVoltar = new Hyperlink(I18n.t("recuperar.voltar"));
+    private final SeletorIdioma seletorIdioma = new SeletorIdioma();
 
     public RecuperarSenhaView() {
         getStyleClass().add("tela-autenticacao");
 
-        Label titulo = new Label("Recuperar senha");
+        Label titulo = new Label(I18n.t("recuperar.titulo"));
         titulo.getStyleClass().add("titulo-app");
         subtitulo.getStyleClass().add("subtitulo");
         subtitulo.setWrapText(true);
 
-        campoEmail.setPromptText("seu@email.com");
+        campoEmail.setPromptText(I18n.t("campo.email.prompt"));
         campoEmail.getStyleClass().add("campo");
         botaoGerar.getStyleClass().add("botao-primario");
         botaoGerar.setMaxWidth(Double.MAX_VALUE);
-        etapaEmail = new VBox(8, rotulo("E-mail"), campoEmail, botaoGerar);
+        etapaEmail = new VBox(8, rotulo(I18n.t("campo.email")), campoEmail, botaoGerar);
 
         // caixa de demonstração: mostra o código porque a aplicação não envia e-mail
-        Label avisoDemo = new Label("Modo demonstração: a aplicação não envia e-mail, então o código aparece aqui.");
+        Label avisoDemo = new Label(I18n.t("recuperar.demo"));
         avisoDemo.getStyleClass().add("texto-demo");
         avisoDemo.setWrapText(true);
         campoCodigoGerado.setEditable(false);
@@ -65,19 +67,19 @@ public class RecuperarSenhaView extends StackPane {
         caixaCodigo.getStyleClass().add("caixa-demo");
         ocultar(caixaCodigo);
 
-        campoCodigo.setPromptText("Cole o código recebido");
+        campoCodigo.setPromptText(I18n.t("recuperar.codigo.prompt"));
         campoCodigo.getStyleClass().add("campo");
-        campoNovaSenha.setPromptText("Mínimo de 8 caracteres");
+        campoNovaSenha.setPromptText(I18n.t("campo.senhaMinima.prompt"));
         campoNovaSenha.getStyleClass().add("campo");
-        campoConfirmacao.setPromptText("Repita a nova senha");
+        campoConfirmacao.setPromptText(I18n.t("recuperar.confirmarNova.prompt"));
         campoConfirmacao.getStyleClass().add("campo");
         botaoRedefinir.getStyleClass().add("botao-primario");
         botaoRedefinir.setMaxWidth(Double.MAX_VALUE);
         etapaRedefinicao = new VBox(8,
                 caixaCodigo,
-                rotulo("Código de recuperação"), campoCodigo,
-                rotulo("Nova senha"), campoNovaSenha,
-                rotulo("Confirmar nova senha"), campoConfirmacao,
+                rotulo(I18n.t("recuperar.codigo")), campoCodigo,
+                rotulo(I18n.t("recuperar.novaSenha")), campoNovaSenha,
+                rotulo(I18n.t("recuperar.confirmarNova")), campoConfirmacao,
                 botaoRedefinir);
         ocultar(etapaRedefinicao);
 
@@ -95,7 +97,10 @@ public class RecuperarSenhaView extends StackPane {
         cartao.setMaxWidth(420);
         cartao.setMaxHeight(Region.USE_PREF_SIZE);
 
-        getChildren().add(cartao);
+        StackPane.setAlignment(seletorIdioma, Pos.TOP_RIGHT);
+        StackPane.setMargin(seletorIdioma, new Insets(16));
+
+        getChildren().addAll(cartao, seletorIdioma);
     }
 
     private Label rotulo(String texto) {
@@ -118,7 +123,7 @@ public class RecuperarSenhaView extends StackPane {
     public void mostrarEtapaRedefinicao(String codigoGerado) {
         ocultar(etapaEmail);
         exibir(etapaRedefinicao);
-        subtitulo.setText("Digite o código e escolha a nova senha");
+        subtitulo.setText(I18n.t("recuperar.subtitulo.redefinir"));
         if (codigoGerado != null) {
             campoCodigoGerado.setText(codigoGerado);
             exibir(caixaCodigo);
@@ -154,6 +159,7 @@ public class RecuperarSenhaView extends StackPane {
         campoNovaSenha.setDisable(carregando);
         campoConfirmacao.setDisable(carregando);
         botaoRedefinir.setDisable(carregando);
+        seletorIdioma.setDisable(carregando);
         if (carregando) {
             exibir(indicador);
         } else {
@@ -184,4 +190,5 @@ public class RecuperarSenhaView extends StackPane {
     public PasswordField getCampoConfirmacao() { return campoConfirmacao; }
     public Button getBotaoRedefinir() { return botaoRedefinir; }
     public Hyperlink getLinkVoltar() { return linkVoltar; }
+    public SeletorIdioma getSeletorIdioma() { return seletorIdioma; }
 }

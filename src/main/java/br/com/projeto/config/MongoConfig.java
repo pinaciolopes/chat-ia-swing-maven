@@ -39,7 +39,7 @@ public final class MongoConfig {
             } catch (AppException e) {
                 throw e;
             } catch (Exception e) {
-                throw new AppException("Não foi possível conectar ao banco de dados.", e);
+                throw new AppException("erro.conectarBanco", e);
             }
         }
         return client.getDatabase(DATABASE_NAME);

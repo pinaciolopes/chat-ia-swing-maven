@@ -17,22 +17,22 @@ public class AuthenticationService {
 
     public Usuario cadastrar(String nome, String email, String senha, String confirmacao) {
         if (vazio(nome) || vazio(email) || vazio(senha) || vazio(confirmacao)) {
-            throw new AppException("Preencha todos os campos.");
+            throw new AppException("erro.preenchaCampos");
         }
 
         String emailNormalizado = email.trim().toLowerCase();
         if (!EMAIL.matcher(emailNormalizado).matches()) {
-            throw new AppException("E-mail inválido.");
+            throw new AppException("erro.emailInvalido");
         }
 
         validarSenha(senha);
 
         if (!senha.equals(confirmacao)) {
-            throw new AppException("A confirmação da senha não confere.");
+            throw new AppException("erro.confirmacao");
         }
 
         if (usuarioRepository.buscarPorEmail(emailNormalizado).isPresent()) {
-            throw new AppException("Este e-mail já está cadastrado.");
+            throw new AppException("erro.emailDuplicado");
         }
 
         Usuario usuario = new Usuario();
@@ -44,20 +44,20 @@ public class AuthenticationService {
         try {
             return usuarioRepository.inserir(usuario);
         } catch (MongoWriteException e) {
-            throw new AppException("Este e-mail já está cadastrado.", e);
+            throw new AppException("erro.emailDuplicado", e);
         }
     }
 
     public Usuario login(String email, String senha) {
         if (vazio(email) || senha == null || senha.isEmpty()) {
-            throw new AppException("Informe e-mail e senha.");
+            throw new AppException("erro.informeEmailSenha");
         }
 
         Usuario usuario = usuarioRepository.buscarPorEmail(email.trim().toLowerCase())
-                .orElseThrow(() -> new AppException("E-mail ou senha inválidos."));
+                .orElseThrow(() -> new AppException("erro.credenciais"));
 
         if (!BCrypt.checkpw(senha, usuario.getPasswordHash())) {
-            throw new AppException("E-mail ou senha inválidos.");
+            throw new AppException("erro.credenciais");
         }
 
         SessionManagerService.getInstance().iniciar(usuario);
@@ -70,7 +70,7 @@ public class AuthenticationService {
 
     public static void validarSenha(String senha) {
         if (senha == null || senha.length() < TAMANHO_MINIMO_SENHA) {
-            throw new AppException("A senha deve ter pelo menos " + TAMANHO_MINIMO_SENHA + " caracteres.");
+            throw new AppException("erro.senhaCurta", TAMANHO_MINIMO_SENHA);
         }
     }
 

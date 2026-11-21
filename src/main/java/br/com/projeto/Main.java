@@ -8,11 +8,13 @@ import br.com.projeto.view.SplashView;
 import javafx.application.Application;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
+import br.com.projeto.i18n.I18n;
 
 public class Main extends Application {
 
     @Override
     public void start(Stage stage) {
+        I18n.iniciar();
         Navegador.iniciar(stage, 1000, 650);
         TemaController.iniciar();
 

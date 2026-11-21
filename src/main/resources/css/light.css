@@ -238,3 +238,16 @@
     -fx-text-fill: #6b7280;
     -fx-font-size: 12px;
 }
+
+/* ===== Seletor de idioma ===== */
+.seletor-idioma {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #d1d5db;
+    -fx-border-radius: 8;
+}
+
+.seletor-idioma .list-cell {
+    -fx-text-fill: #111827;
+    -fx-background-color: transparent;
+}

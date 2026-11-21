@@ -45,16 +45,16 @@ public class GroqService {
             int status = resposta.statusCode();
 
             if (status == 401) {
-                throw new AppException("API Key da Groq inválida.");
+                throw new AppException("erro.groqChave");
             }
             if (status == 429) {
-                throw new AppException("Limite de requisições da Groq atingido. Tente novamente em instantes.");
+                throw new AppException("erro.groqLimite");
             }
             if (status >= 500) {
-                throw new AppException("O serviço da Groq está indisponível no momento.");
+                throw new AppException("erro.groqIndisponivel");
             }
             if (status != 200) {
-                throw new AppException("Erro ao consultar a IA (código " + status + ").");
+                throw new AppException("erro.groqGenerico", status);
             }
 
             return JsonParser.parseString(resposta.body()).getAsJsonObject()
@@ -62,14 +62,14 @@ public class GroqService {
                     .getAsJsonObject("message").get("content").getAsString();
 
         } catch (IOException e) {
-            throw new AppException("Sem conexão com a internet ou com a API da Groq.", e);
+            throw new AppException("erro.groqSemConexao", e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new AppException("A requisição foi interrompida.", e);
+            throw new AppException("erro.groqInterrompida", e);
         } catch (AppException e) {
             throw e;
         } catch (RuntimeException e) {
-            throw new AppException("Resposta inesperada da API da Groq.", e);
+            throw new AppException("erro.groqRespostaInesperada", e);
         }
     }
 }

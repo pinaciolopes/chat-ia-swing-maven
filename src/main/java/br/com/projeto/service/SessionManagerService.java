@@ -30,7 +30,7 @@ public final class SessionManagerService {
 
     public synchronized Usuario exigirUsuario() {
         if (usuarioLogado == null) {
-            throw new AppException("Sessão expirada. Faça login novamente.");
+            throw new AppException("erro.sessaoExpirada");
         }
         return usuarioLogado;
     }

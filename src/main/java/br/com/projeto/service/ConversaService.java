@@ -1,5 +1,6 @@
 package br.com.projeto.service;
 
+import br.com.projeto.i18n.I18n;
 import br.com.projeto.model.Conversa;
 import br.com.projeto.model.Mensagem;
 import br.com.projeto.repository.ConversaRepository;
@@ -24,7 +25,7 @@ public class ConversaService {
     public Conversa criar() {
         Conversa conversa = new Conversa();
         conversa.setOwnerId(idDoUsuarioLogado());
-        conversa.setTitle("Nova conversa");
+        conversa.setTitle(I18n.t("conversa.tituloPadrao"));
         conversa.setCreatedAt(Instant.now());
         conversa.setUpdatedAt(Instant.now());
         return conversaRepository.inserir(conversa);
@@ -36,14 +37,14 @@ public class ConversaService {
 
     public void renomear(ObjectId conversaId, String novoTitulo) {
         if (novoTitulo == null || novoTitulo.isBlank()) {
-            throw new AppException("O título não pode ser vazio.");
+            throw new AppException("erro.tituloVazio");
         }
         String titulo = novoTitulo.trim();
         if (titulo.length() > TAMANHO_MAXIMO_TITULO) {
-            throw new AppException("O título deve ter no máximo " + TAMANHO_MAXIMO_TITULO + " caracteres.");
+            throw new AppException("erro.tituloLongo", TAMANHO_MAXIMO_TITULO);
         }
         if (!conversaRepository.renomear(conversaId, idDoUsuarioLogado(), titulo)) {
-            throw new AppException("Conversa não encontrada.");
+            throw new AppException("erro.conversaNaoEncontrada");
         }
     }
 
@@ -51,7 +52,7 @@ public class ConversaService {
         ObjectId usuarioId = idDoUsuarioLogado();
         // primeiro valida a propriedade e apaga a conversa; só então apaga as mensagens
         if (!conversaRepository.excluir(conversaId, usuarioId)) {
-            throw new AppException("Conversa não encontrada.");
+            throw new AppException("erro.conversaNaoEncontrada");
         }
         mensagemRepository.excluirPorConversa(conversaId, usuarioId);
     }
@@ -59,7 +60,7 @@ public class ConversaService {
     public List<Mensagem> carregarMensagens(ObjectId conversaId) {
         ObjectId usuarioId = idDoUsuarioLogado();
         conversaRepository.buscarPorIdEDono(conversaId, usuarioId)
-                .orElseThrow(() -> new AppException("Conversa não encontrada."));
+                .orElseThrow(() -> new AppException("erro.conversaNaoEncontrada"));
         return mensagemRepository.listarPorConversa(conversaId, usuarioId);
     }
 }

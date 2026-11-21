@@ -1,5 +1,6 @@
 package br.com.projeto.service;
 
+import br.com.projeto.i18n.I18n;
 import br.com.projeto.model.Mensagem;
 import br.com.projeto.repository.ConversaRepository;
 import br.com.projeto.repository.MensagemRepository;
@@ -27,23 +28,23 @@ public class ChatService {
      */
     public Mensagem enviar(ObjectId conversaId, String texto) {
         if (texto == null || texto.isBlank()) {
-            throw new AppException("Digite uma pergunta.");
+            throw new AppException("erro.digitePergunta");
         }
         if (texto.length() > TAMANHO_MAXIMO_MENSAGEM) {
-            throw new AppException("A mensagem é muito longa (máximo de " + TAMANHO_MAXIMO_MENSAGEM + " caracteres).");
+            throw new AppException("erro.mensagemLonga", TAMANHO_MAXIMO_MENSAGEM);
         }
 
         ObjectId usuarioId = SessionManagerService.getInstance().exigirUsuario().getId();
 
         // a conversa precisa existir e ser do usuário logado
         conversaRepository.buscarPorIdEDono(conversaId, usuarioId)
-                .orElseThrow(() -> new AppException("Conversa não encontrada."));
+                .orElseThrow(() -> new AppException("erro.conversaNaoEncontrada"));
 
         // 1. salva a pergunta
         try {
             mensagemRepository.inserir(montar(usuarioId, conversaId, Mensagem.PAPEL_USUARIO, texto.trim()));
         } catch (RuntimeException e) {
-            throw new AppException("Erro ao salvar a mensagem.", e);
+            throw new AppException("erro.salvarMensagem", e);
         }
 
         // 2. RAG: contexto da base de conhecimento (vazio se nada foi encontrado)
@@ -53,9 +54,9 @@ public class ChatService {
         List<Mensagem> historico = mensagemRepository.listarPorConversa(conversaId, usuarioId);
         List<Mensagem> recentes = historico.subList(Math.max(0, historico.size() - LIMITE_HISTORICO), historico.size());
 
-        String instrucao = "Você é um assistente útil. Responda em português.";
+        String instrucao = I18n.t("ia.instrucao");
         if (!contexto.isBlank()) {
-            instrucao += "\n\nUse o contexto abaixo quando for relevante para a pergunta:\n" + contexto;
+            instrucao += "\n\n" + I18n.t("ia.contexto") + "\n" + contexto;
         }
 
         List<Map<String, String>> payload = new ArrayList<>();
@@ -63,6 +64,8 @@ public class ChatService {
         for (Mensagem m : recentes) {
             payload.add(Map.of("role", m.getRole(), "content", m.getContent()));
         }
+// lembrete no fim: respostas antigas em outro idioma não devem "puxar" a IA de volta para ele
+        payload.add(Map.of("role", "system", "content", I18n.t("ia.instrucao")));
 
         // 4. IA
         String resposta = groqService.perguntar(payload);
@@ -73,7 +76,7 @@ public class ChatService {
             mensagemRepository.inserir(mensagemIA);
             conversaRepository.atualizarData(conversaId, usuarioId);
         } catch (RuntimeException e) {
-            throw new AppException("Erro ao salvar a resposta.", e);
+            throw new AppException("erro.salvarResposta", e);
         }
         return mensagemIA;
     }

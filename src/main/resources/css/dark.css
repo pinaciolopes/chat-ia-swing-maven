@@ -274,3 +274,42 @@
 .dialog-pane .button:default {
     -fx-background-color: #3b82f6;
 }
+
+/* ===== Seletor de idioma ===== */
+.seletor-idioma {
+    -fx-background-color: #0f172a;
+    -fx-background-radius: 8;
+    -fx-border-color: #334155;
+    -fx-border-radius: 8;
+}
+
+.seletor-idioma .list-cell {
+    -fx-text-fill: #f1f5f9;
+    -fx-background-color: transparent;
+}
+
+.seletor-idioma .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.seletor-idioma .arrow {
+    -fx-background-color: #94a3b8;
+}
+
+.combo-box-popup > .list-view {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+}
+
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell {
+    -fx-background-color: #1e293b;
+    -fx-text-fill: #f1f5f9;
+}
+
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:hover {
+    -fx-background-color: #334155;
+}
+
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:selected {
+    -fx-background-color: #1e3a8a;
+}

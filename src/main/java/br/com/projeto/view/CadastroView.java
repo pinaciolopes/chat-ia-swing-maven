@@ -1,5 +1,6 @@
 package br.com.projeto.view;
 
+import br.com.projeto.i18n.I18n;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -19,24 +20,25 @@ public class CadastroView extends StackPane {
     private final TextField campoEmail = new TextField();
     private final PasswordField campoSenha = new PasswordField();
     private final PasswordField campoConfirmacao = new PasswordField();
-    private final Button botaoCriar = new Button("Criar conta");
-    private final Hyperlink linkLogin = new Hyperlink("Já tenho conta");
+    private final Button botaoCriar = new Button(I18n.t("cadastro.criar"));
+    private final Hyperlink linkLogin = new Hyperlink(I18n.t("cadastro.jaTenhoConta"));
     private final Label mensagem = new Label();
     private final ProgressIndicator indicador = new ProgressIndicator();
+    private final SeletorIdioma seletorIdioma = new SeletorIdioma();
 
     public CadastroView() {
         getStyleClass().add("tela-autenticacao");
 
-        Label titulo = new Label("Criar conta");
+        Label titulo = new Label(I18n.t("cadastro.titulo"));
         titulo.getStyleClass().add("titulo-app");
 
-        Label subtitulo = new Label("Preencha os dados para começar");
+        Label subtitulo = new Label(I18n.t("cadastro.subtitulo"));
         subtitulo.getStyleClass().add("subtitulo");
 
-        campoNome.setPromptText("Seu nome");
-        campoEmail.setPromptText("seu@email.com");
-        campoSenha.setPromptText("Mínimo de 8 caracteres");
-        campoConfirmacao.setPromptText("Repita a senha");
+        campoNome.setPromptText(I18n.t("campo.nome.prompt"));
+        campoEmail.setPromptText(I18n.t("campo.email.prompt"));
+        campoSenha.setPromptText(I18n.t("campo.senhaMinima.prompt"));
+        campoConfirmacao.setPromptText(I18n.t("campo.confirmarSenha.prompt"));
         for (TextField campo : new TextField[]{campoNome, campoEmail, campoSenha, campoConfirmacao}) {
             campo.getStyleClass().add("campo");
         }
@@ -55,10 +57,10 @@ public class CadastroView extends StackPane {
 
         VBox cartao = new VBox(8,
                 titulo, subtitulo,
-                rotulo("Nome"), campoNome,
-                rotulo("E-mail"), campoEmail,
-                rotulo("Senha"), campoSenha,
-                rotulo("Confirmar senha"), campoConfirmacao,
+                rotulo(I18n.t("campo.nome")), campoNome,
+                rotulo(I18n.t("campo.email")), campoEmail,
+                rotulo(I18n.t("campo.senha")), campoSenha,
+                rotulo(I18n.t("campo.confirmarSenha")), campoConfirmacao,
                 mensagem, botaoCriar, indicador, linkLogin);
         cartao.getStyleClass().add("cartao");
         cartao.setAlignment(Pos.CENTER_LEFT);
@@ -66,7 +68,10 @@ public class CadastroView extends StackPane {
         cartao.setMaxWidth(400);
         cartao.setMaxHeight(Region.USE_PREF_SIZE);
 
-        getChildren().add(cartao);
+        StackPane.setAlignment(seletorIdioma, Pos.TOP_RIGHT);
+        StackPane.setMargin(seletorIdioma, new Insets(16));
+
+        getChildren().addAll(cartao, seletorIdioma);
     }
 
     private Label rotulo(String texto) {
@@ -107,6 +112,7 @@ public class CadastroView extends StackPane {
         campoSenha.setDisable(carregando);
         campoConfirmacao.setDisable(carregando);
         botaoCriar.setDisable(carregando);
+        seletorIdioma.setDisable(carregando);
         indicador.setVisible(carregando);
         indicador.setManaged(carregando);
     }
@@ -128,4 +134,5 @@ public class CadastroView extends StackPane {
     public PasswordField getCampoConfirmacao() { return campoConfirmacao; }
     public Button getBotaoCriar() { return botaoCriar; }
     public Hyperlink getLinkLogin() { return linkLogin; }
+    public SeletorIdioma getSeletorIdioma() { return seletorIdioma; }
 }

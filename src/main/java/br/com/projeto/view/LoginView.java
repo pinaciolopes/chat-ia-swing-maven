@@ -1,5 +1,6 @@
 package br.com.projeto.view;
 
+import br.com.projeto.i18n.I18n;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -19,25 +20,26 @@ public class LoginView extends StackPane {
 
     private final TextField campoEmail = new TextField();
     private final PasswordField campoSenha = new PasswordField();
-    private final Button botaoEntrar = new Button("Entrar");
-    private final Hyperlink linkCadastro = new Hyperlink("Criar conta");
-    private final Hyperlink linkEsqueciSenha = new Hyperlink("Esqueci minha senha");
+    private final Button botaoEntrar = new Button(I18n.t("login.entrar"));
+    private final Hyperlink linkCadastro = new Hyperlink(I18n.t("login.criarConta"));
+    private final Hyperlink linkEsqueciSenha = new Hyperlink(I18n.t("login.esqueciSenha"));
     private final Label mensagemErro = new Label();
     private final ProgressIndicator indicador = new ProgressIndicator();
+    private final SeletorIdioma seletorIdioma = new SeletorIdioma();
 
     public LoginView() {
         getStyleClass().add("tela-autenticacao");
 
-        Label titulo = new Label("Chat IA");
+        Label titulo = new Label(I18n.t("titulo.chat"));
         titulo.getStyleClass().add("titulo-app");
 
-        Label subtitulo = new Label("Entre na sua conta");
+        Label subtitulo = new Label(I18n.t("login.subtitulo"));
         subtitulo.getStyleClass().add("subtitulo");
 
-        campoEmail.setPromptText("seu@email.com");
+        campoEmail.setPromptText(I18n.t("campo.email.prompt"));
         campoEmail.getStyleClass().add("campo");
 
-        campoSenha.setPromptText("Sua senha");
+        campoSenha.setPromptText(I18n.t("campo.senha.prompt"));
         campoSenha.getStyleClass().add("campo");
 
         mensagemErro.getStyleClass().add("mensagem-erro");
@@ -61,8 +63,8 @@ public class LoginView extends StackPane {
 
         VBox cartao = new VBox(10,
                 titulo, subtitulo,
-                rotulo("E-mail"), campoEmail,
-                rotulo("Senha"), campoSenha,
+                rotulo(I18n.t("campo.email")), campoEmail,
+                rotulo(I18n.t("campo.senha")), campoSenha,
                 mensagemErro, botaoEntrar, indicador, links);
         cartao.getStyleClass().add("cartao");
         cartao.setAlignment(Pos.CENTER_LEFT);
@@ -70,8 +72,10 @@ public class LoginView extends StackPane {
         cartao.setMaxWidth(400);
         cartao.setMaxHeight(Region.USE_PREF_SIZE); // o cartão não estica na vertical
 
-        VBox.setMargin(indicador, new Insets(0));
-        getChildren().add(cartao);
+        StackPane.setAlignment(seletorIdioma, Pos.TOP_RIGHT);
+        StackPane.setMargin(seletorIdioma, new Insets(16));
+
+        getChildren().addAll(cartao, seletorIdioma);
     }
 
     private Label rotulo(String texto) {
@@ -97,6 +101,7 @@ public class LoginView extends StackPane {
         campoEmail.setDisable(carregando);
         campoSenha.setDisable(carregando);
         botaoEntrar.setDisable(carregando);
+        seletorIdioma.setDisable(carregando);
         indicador.setVisible(carregando);
         indicador.setManaged(carregando);
     }
@@ -106,4 +111,5 @@ public class LoginView extends StackPane {
     public Button getBotaoEntrar() { return botaoEntrar; }
     public Hyperlink getLinkCadastro() { return linkCadastro; }
     public Hyperlink getLinkEsqueciSenha() { return linkEsqueciSenha; }
+    public SeletorIdioma getSeletorIdioma() { return seletorIdioma; }
 }

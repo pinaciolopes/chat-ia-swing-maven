@@ -1,8 +1,9 @@
 package br.com.projeto.util;
 
+import br.com.projeto.i18n.I18n;
 import com.mongodb.MongoException;
 
-/** Converte qualquer erro em uma mensagem compreensível para o usuário final. */
+/** Converte qualquer erro em uma mensagem compreensível, no idioma atual da aplicação. */
 public final class ErrorHandler {
 
     private ErrorHandler() {
@@ -17,8 +18,8 @@ public final class ErrorHandler {
         erro.printStackTrace();
 
         if (erro instanceof MongoException) {
-            return "Não foi possível acessar o banco de dados. Verifique sua conexão com a internet e tente novamente.";
+            return I18n.t("erro.banco");
         }
-        return "Ocorreu um erro inesperado. Tente novamente.";
+        return I18n.t("erro.inesperado");
     }
 }
