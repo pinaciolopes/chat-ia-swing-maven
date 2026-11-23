@@ -1,7 +1,26 @@
-
 // avisa o JavaFX que a animação terminou, mudando o título da página
 function finalizar() {
     document.title = "splash-concluido";
+}
+
+// slogans por idioma (o Java informa o idioma pelo User-Agent: "ChatIA-Splash lang=en")
+var SLOGANS = {
+    pt: "Converse. Pesquise. Aprenda.",
+    en: "Chat. Search. Learn.",
+    fr: "Discutez. Recherchez. Apprenez.",
+    es: "Conversa. Busca. Aprende."
+};
+
+function descobrirIdioma() {
+    var texto = (navigator.userAgent || "") + " " + (location.search || "") + " " + (location.hash || "");
+    var encontrado = /lang=([a-z]{2})/.exec(texto);
+    return encontrado && SLOGANS[encontrado[1]] ? encontrado[1] : "pt";
+}
+
+function aplicarIdioma() {
+    var idioma = descobrirIdioma();
+    document.documentElement.lang = idioma;
+    document.getElementById("slogan").textContent = SLOGANS[idioma];
 }
 
 // separa o nome em letras para animar uma a uma
@@ -33,6 +52,8 @@ function iniciarAnimacao() {
         .to("#preenchimento", { duration: 1.6, width: "100%", ease: "power1.inOut" }, "<")
         .to("#palco", { duration: 0.6, opacity: 0, scale: 1.05, ease: "power2.in" }, "+=0.2");
 }
+
+aplicarIdioma();
 
 if (typeof gsap === "undefined") {
     // GSAP não carregou: não prende o usuário na tela de abertura

@@ -1,6 +1,8 @@
 package br.com.projeto.view;
 
 import java.net.URL;
+
+import br.com.projeto.i18n.I18n;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.concurrent.Worker;
@@ -42,6 +44,7 @@ public class SplashView extends StackPane {
         }
 
         WebEngine engine = webView.getEngine();
+        engine.setUserAgent("ChatIA-Splash lang=" + I18n.getAtual().getCodigo()); // o JavaScript lê o idioma daqui
 
         // o JavaScript muda o título da página para avisar que a animação acabou
         engine.titleProperty().addListener((obs, antigo, novo) -> {
