@@ -1,6 +1,6 @@
 # Chat IA
 
-Aplicação desktop de chat com Inteligência Artificial, desenvolvida em Java com JavaFX, MongoDB Atlas, RAG por palavras-chave e a API da Groq. É distribuída como um **executável portátil para Windows**, que já leva o Java embutido.
+Aplicação desktop de chat com Inteligência Artificial, desenvolvida em Java com JavaFX, MongoDB Atlas, RAG por palavras-chave e a API da Groq. Funciona em **quatro idiomas** (português, inglês, francês e espanhol) e é distribuída como um **executável portátil para Windows**, que já leva o Java embutido.
 
 ---
 
@@ -16,6 +16,7 @@ O **Chat IA** permite que diferentes usuários usem o mesmo sistema, cada um com
 - Histórico persistido no MongoDB Atlas: é possível fechar a aplicação e recuperar as conversas depois.
 - **Isolamento de dados por usuário**: cada usuário só enxerga, altera e exclui as próprias conversas.
 - **RAG por palavras-chave**: a pergunta é processada, e documentos relevantes da base de conhecimento entram como contexto na chamada à IA.
+- **Quatro idiomas** (português, inglês, francês e espanhol): a interface, as mensagens de erro, o slogan da abertura e as respostas da IA seguem o idioma escolhido (seção 13).
 - Tema claro e escuro, controlados por JavaFX CSS (a escolha é lembrada).
 - Interface 100% construída por código, sem Scene Builder.
 - Executável portátil para Windows, gerado com o `jpackage`, que não exige Java instalado no computador de destino.
@@ -28,9 +29,10 @@ O **Chat IA** permite que diferentes usuários usem o mesmo sistema, cada um com
 | JavaFX 21 (`controls` e `web`) | Interface gráfica e `WebView` do splash |
 | JavaFX CSS | Estilização e temas claro/escuro |
 | GSAP 3 (HTML + CSS + JavaScript) | Animação de entrada |
+| `ResourceBundle` (arquivos `.properties`) | Internacionalização (pt, en, fr, es) |
 | Maven | Gerenciamento do projeto e das dependências |
 | MongoDB Atlas (driver Java Sync 5.2.0) | Banco de dados na nuvem |
-| API da Groq | Inteligência Artificial |
+| API da Groq (modelo `openai/gpt-oss-20b`) | Inteligência Artificial. O modelo é definido na constante `MODELO` do `GroqService` |
 | jBCrypt | Hash de senhas (BCrypt) |
 | Gson | JSON da API da Groq |
 | Lombok | Redução de código repetitivo nos models |
@@ -60,6 +62,7 @@ MongoDB
 - **Service:** concentra as regras de negócio (validações, hash de senha, isolamento por usuário, fluxo do chat).
 - **Repository:** é a única camada que fala com o MongoDB.
 - **Model:** classes que representam os documentos do banco.
+- **i18n:** textos da interface em vários idiomas, usados por todas as camadas acima.
 
 Fluxo de uma pergunta ao chat:
 
@@ -84,24 +87,28 @@ src/
 │   │   ├── Main.java            Aplicação JavaFX
 │   │   ├── Launcher.java        Ponto de entrada (necessário ao rodar pelo classpath e pelo jpackage)
 │   │   ├── config/              Leitura das configurações (variáveis de ambiente e .env) e conexão com o MongoDB
-│   │   ├── controller/          Controllers das telas, rotas de navegação e controle de tema
+│   │   ├── controller/          Controllers das telas, rotas de navegação, tema e idioma
+│   │   ├── i18n/                I18n (textos traduzidos) e Idioma (idiomas disponíveis)
 │   │   ├── model/               Usuario, Conversa, Mensagem, DocumentoConhecimento, TokenRecuperacaoSenha
 │   │   ├── repository/          Acesso ao MongoDB (um repository por coleção)
 │   │   ├── service/             Regras de negócio, sessão e integração com a Groq
 │   │   ├── rag/                 Processamento de texto: normalização, tokenização e stop words
-│   │   ├── view/                Telas JavaFX montadas por código e o Navegador
+│   │   ├── view/                Telas JavaFX montadas por código, o Navegador e o seletor de idioma
 │   │   └── util/                AppException e ErrorHandler
 │   └── resources/
 │       ├── css/                 light.css e dark.css (temas do JavaFX)
+│       ├── i18n/                messages_pt, messages_en, messages_fr e messages_es (.properties)
 │       ├── images/              Ícone da janela
 │       └── splash/              Animação de entrada
 │           ├── html/splash.html
 │           ├── css/splash.css
 │           └── js/              gsap.min.js e splash.js
-└── test/java/                   Testes JUnit (TextoProcessador)
+└── test/java/                   Testes JUnit (TextoProcessador, I18n e traduções de erros)
 packaging/
 └── icone.ico                    Ícone do executável
-.env.example                     Modelo do arquivo de configuração (sem credenciais reais)
+docs/
+└── evidencias/                  Prints de funcionamento
+.env.exemplo                     Modelo do arquivo de configuração (sem credenciais reais)
 .gitignore
 pom.xml
 README.md
@@ -148,7 +155,7 @@ A conexão com o Atlas usa `mongodb+srv://`, que trafega por TLS. O banco usado 
 
 ### 6.2 Arquivo `.env`
 
-Copie o modelo `.env.example` para `.env` e preencha os valores:
+Copie o modelo `.env.exemplo` para `.env` e preencha os valores:
 
 ```
 MONGODB_URI=mongodb+srv://USUARIO:SENHA@SEU_CLUSTER.mongodb.net/?appName=Cluster0
@@ -160,7 +167,7 @@ Formato: uma configuração por linha, no padrão `CHAVE=VALOR`, sem espaços em
 - **Rodando pelo IntelliJ:** coloque o `.env` na **raiz do projeto**, ao lado do `pom.xml`.
 - **Executável:** coloque o `.env` na **mesma pasta do `ChatIA.exe`**.
 
-O arquivo `.env` real está no `.gitignore` e nunca é versionado. Somente o `.env.example`, com valores fictícios, vai para o repositório.
+O arquivo `.env` real está no `.gitignore` e nunca é versionado. Somente o `.env.exemplo`, com valores fictícios, vai para o repositório.
 
 ### 6.3 Variáveis de ambiente (alternativa)
 
@@ -238,16 +245,20 @@ Os documentos ficam na coleção `documents`. Nesta versão, eles são cadastrad
 mvn test
 ```
 
-Executa os testes do `TextoProcessador` (normalização, remoção de stop words, palavras duplicadas e texto vazio).
+Executa os testes de:
+
+- `TextoProcessador`: normalização, remoção de stop words, palavras duplicadas e texto vazio.
+- `I18n`: os quatro idiomas têm exatamente as mesmas chaves, nenhum texto está vazio, a tradução de cada idioma e a troca de valores (`{0}`).
+- `AppException`: a mensagem de erro muda conforme o idioma ativo.
 
 ## 10. Instalação (executável para Windows)
 
-A distribuição é um **executável portátil**: uma pasta com o `ChatIA.exe`, o código da aplicação e o Java embutido. Não há instalador, e nada é gravado fora da pasta, exceto a preferência de tema do usuário.
+A distribuição é um **executável portátil**: uma pasta com o `ChatIA.exe`, o código da aplicação e o Java embutido. Não há instalador, e nada é gravado fora da pasta, exceto as preferências de tema e de idioma do usuário.
 
 ### 10.1 Como usar o executável
 
 1. Extraia o arquivo `ChatIA-executavel.zip` (de preferência com o botão direito > *Extrair tudo*) em qualquer pasta.
-2. Dentro da pasta `ChatIA`, confira se existe o arquivo **`.env`**, ao lado do `ChatIA.exe`. Se não existir, copie o `.env.example` para `.env` e preencha a `MONGODB_URI` e a `GROQ_API_KEY` (seção 6.2).
+2. Dentro da pasta `ChatIA`, confira se existe o arquivo **`.env`**, ao lado do `ChatIA.exe`. Se não existir, copie o `.env.exemplo` para `.env` e preencha a `MONGODB_URI` e a `GROQ_API_KEY` (seção 6.2).
 3. Dê um duplo clique em **`ChatIA.exe`**.
 4. Na primeira execução, o Windows pode mostrar o aviso "O Windows protegeu o computador", porque o executável não é assinado digitalmente. Clique em **Mais informações > Executar assim mesmo**.
 
@@ -288,7 +299,7 @@ $parametros = @(
 Compress-Archive -Path target\executavel\ChatIA -DestinationPath ChatIA-executavel.zip -Force
 ```
 
-Módulos incluídos no Java embutido, e o motivo de cada um: `java.se` (conjunto padrão do Java SE), `jdk.crypto.ec` (conexões TLS com o Atlas e com a Groq), `jdk.naming.dns` (resolução do endereço `mongodb+srv://`), `jdk.xml.dom` e `jdk.unsupported` (necessários ao JavaFX e ao `WebView`).
+Módulos incluídos no Java embutido, e o motivo de cada um: `java.se` (conjunto padrão do Java SE, que inclui as preferências do usuário), `jdk.crypto.ec` (conexões TLS com o Atlas e com a Groq), `jdk.naming.dns` (resolução do endereço `mongodb+srv://`), `jdk.xml.dom` e `jdk.unsupported` (necessários ao JavaFX e ao `WebView`).
 
 Para depurar problemas na inicialização, acrescente `"--win-console",` à lista de parâmetros, gere o executável de novo e abra-o por um terminal (`cmd`): as mensagens de erro aparecem na tela.
 
@@ -296,12 +307,12 @@ Para depurar problemas na inicialização, acrescente `"--win-console",` à list
 
 - **Senhas:** armazenadas apenas como hash **BCrypt** (custo 12, com salt automático). Não existe campo nem rotina que guarde ou recupere a senha em texto puro. A senha mínima é de 8 caracteres.
 - **Login:** a mensagem de erro é a mesma para e-mail inexistente e senha incorreta ("E-mail ou senha inválidos."), para não revelar quais e-mails estão cadastrados.
-- **API Keys e credenciais:** a chave da Groq e a URI do MongoDB vêm de variáveis de ambiente ou do arquivo `.env`, nunca do código-fonte. Nenhuma credencial é versionada: o `.gitignore` exclui `.env`, `.idea/` e `target/`, e o repositório contém apenas o `.env.example`, com valores fictícios.
+- **API Keys e credenciais:** a chave da Groq e a URI do MongoDB vêm de variáveis de ambiente ou do arquivo `.env`, nunca do código-fonte. Nenhuma credencial é versionada: o `.gitignore` exclui `.env`, `.idea/` e `target/`, e o repositório contém apenas o `.env.exemplo`, com valores fictícios. O histórico do Git foi verificado e não contém chaves nem senhas reais.
 - **Sessão:** o usuário autenticado fica guardado em memória (`SessionManagerService`) enquanto a aplicação está aberta. O logout encerra a sessão e volta ao login, permitindo que outro usuário entre depois.
 - **Isolamento de dados:** o dono de toda conversa vem **da sessão**, nunca de dados enviados pela interface. Todas as consultas, alterações e exclusões de conversas filtram por `ownerId` e as de mensagens por `userId`, direto no banco. Um usuário que tente acessar a conversa de outro recebe a mesma mensagem de "Conversa não encontrada", sem revelar que ela existe.
 - **Recuperação de senha:** em vez de exibir a senha, o sistema gera um código aleatório (`SecureRandom`, 256 bits). O banco guarda só o hash SHA-256 do código, que expira em 15 minutos, vale uma única vez e é invalidado quando outro código é solicitado. A resposta ao pedido é neutra, exista o e-mail ou não.
-- **Validação de entrada:** campos obrigatórios, formato de e-mail, tamanho mínimo da senha, confirmação da senha, e-mail duplicado (verificação e índice único no banco), título de conversa e tamanho máximo da mensagem (4000 caracteres).
-- **Tratamento de erros:** erros técnicos (banco indisponível, sem internet, chave da Groq inválida ou ausente, limite de requisições, falha ao salvar) viram mensagens compreensíveis. O detalhe técnico fica apenas no console.
+- **Validação de entrada:** campos obrigatórios, formato de e-mail, tamanho mínimo da senha, confirmação da senha, e-mail duplicado (verificação e índice único no banco), título de conversa (até 80 caracteres) e tamanho máximo da mensagem (4000 caracteres).
+- **Tratamento de erros:** erros técnicos (banco indisponível, sem internet, chave da Groq inválida ou ausente, limite de requisições, falha ao salvar) viram mensagens compreensíveis, no idioma do usuário. O detalhe técnico fica apenas no console.
 - **Conexão com o banco:** TLS, por meio da string `mongodb+srv://` do Atlas.
 
 ## 12. Limitações
@@ -311,11 +322,63 @@ Para depurar problemas na inicialização, acrescente `"--win-console",` à list
 - As credenciais ficam em texto simples no arquivo `.env`, ao lado do executável. Por isso, a pasta entregue deve ser compartilhada apenas com quem precisa, e a senha do banco e a chave da Groq devem ser trocadas depois da avaliação.
 - O executável **não é assinado digitalmente**, então o Windows pode mostrar o aviso do SmartScreen na primeira execução.
 - O executável é uma **pasta**, e não um arquivo único: o `ChatIA.exe` não funciona fora da pasta `ChatIA`.
-- O RAG usa **palavras-chave exatas**: não reconhece sinônimos, plurais ou variações da palavra, e não usa embeddings.
+- O RAG usa **palavras-chave exatas**: não reconhece sinônimos, plurais ou variações da palavra, e não usa embeddings. Como os documentos da base de conhecimento estão em português, uma pergunta escrita em outro idioma pode não encontrar o documento, porque as palavras-chave não coincidem. A resposta da IA, porém, sai no idioma escolhido.
 - A base de conhecimento não tem tela de cadastro: os documentos são inseridos por código ou pelo Atlas.
 - A sessão existe só em memória: ao fechar a aplicação, é preciso fazer login de novo.
 - As respostas da IA são exibidas como texto puro. Marcações Markdown (como `**negrito**`) aparecem sem formatação.
 - Se a IA falhar, a pergunta continua salva no histórico, sem resposta.
 - A IA recebe apenas as 10 últimas mensagens de cada conversa.
-- A escolha do tema é guardada por computador (preferências do Java), e não por usuário.
-- O título de uma conversa nova é "Nova conversa" até ser renomeado pelo usuário.
+- As escolhas de tema e de idioma são guardadas por computador (preferências do Java), e não por usuário.
+- O que já foi gravado no banco **não é traduzido** ao trocar de idioma: as mensagens do histórico ficam no idioma em que foram escritas, e o título padrão de uma conversa ("Nova conversa", "New chat"...) é gravado no idioma vigente no momento da criação.
+- Ao trocar de idioma, a tela é montada de novo: o que foi digitado nos campos de login, cadastro e recuperação de senha é apagado. No chat, a conversa selecionada é mantida.
+- A IA responde sempre no idioma da **interface**, mesmo que a pergunta seja escrita em outro.
+
+## 13. Internacionalização (idiomas)
+
+A aplicação está disponível em **português, inglês, francês e espanhol**. O idioma é escolhido em uma lista suspensa, no canto superior direito das telas de login, cadastro e recuperação de senha, e na barra lateral do chat.
+
+### O que muda com o idioma
+
+- Todos os textos das telas (rótulos, botões, dicas dos campos, títulos da janela) e as janelas de confirmação.
+- As **mensagens de erro** exibidas ao usuário.
+- O **slogan** da animação de abertura.
+- O **idioma das respostas da IA**: a instrução enviada à Groq é escrita no idioma escolhido e repetida no fim da lista de mensagens, para que respostas antigas em outro idioma não puxem a IA de volta para ele.
+
+### Como funciona
+
+- Os textos ficam em `src/main/resources/i18n/messages_pt.properties`, `messages_en.properties`, `messages_fr.properties` e `messages_es.properties`, com as mesmas chaves em todos (por exemplo, `login.entrar`).
+- A classe `I18n` entrega o texto da chave no idioma atual: `I18n.t("login.entrar")`, ou com valores variáveis, `I18n.t("erro.senhaCurta", 8)`. O enum `Idioma` lista os idiomas disponíveis.
+- O idioma escolhido é **lembrado** entre as execuções (preferências do Java). Na primeira execução, é usado o idioma do Windows, se for um dos quatro; senão, o português.
+- A `AppException` guarda a **chave** da mensagem e a traduz na hora de exibi-la. Assim, o mesmo erro aparece no idioma que estiver ativo.
+- O slogan do splash é traduzido no próprio JavaScript. O Java informa o idioma pelo `User-Agent` do `WebView`, em vez de chamar o JavaScript diretamente.
+- Ao trocar de idioma, a tela atual é montada de novo (`IdiomaController`), sem reiniciar a aplicação.
+
+### Como adicionar um novo idioma
+
+1. Copie `messages_pt.properties` para `messages_<codigo>.properties` e traduza os valores.
+2. Acrescente o idioma ao enum `Idioma`.
+3. Acrescente o slogan ao objeto `SLOGANS` do `splash.js`.
+4. Rode `mvn test`: o `I18nTest` falha se o novo arquivo tiver chaves a mais ou a menos que os outros.
+
+## 14. Evidências
+
+Os prints de funcionamento estão em `docs/evidencias/`:
+
+| Arquivo | O que mostra |
+|---|---|
+| `00-splash.png` | Animação de abertura (GSAP) |
+| `01-login.png` | Tela de login |
+| `02-cadastro.png` | Tela de cadastro |
+| `03-recuperacao-senha.png` | Recuperação de senha: geração do código |
+| `14-redefinir-senha.png` | Recuperação de senha: redefinição |
+| `04-interface-principal.png` | Interface principal do chat |
+| `05-sidebar.png` | Sidebar com a lista de conversas |
+| `06-conversa.png` | Conversa com resposta da IA |
+| `07-tema-claro.png` / `08-tema-escuro.png` | Os dois temas |
+| `09-mongodb-users.png` | Coleção `users`, com a senha em hash |
+| `10-mongodb-conversas.png` / `10-mongodb-messagens.png` | Coleções `conversations` e `messages` |
+| `11-usuario1-historico.png` / `11-usuario2-historico.png` | Dois usuários com históricos independentes (isolamento) |
+| `12-ia-rag.png` / `12-mongodb-rag.png` | Resposta da IA usando o RAG e o documento na coleção `documents` |
+| `13-executavel.png` | Executável em funcionamento |
+| `15-alteracao-linguagem-*.png` | Interface em português, inglês, francês e espanhol |
+| `16-alteracao-splash-*.png` | Slogan da abertura em inglês, francês e espanhol |
